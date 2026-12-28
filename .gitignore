@@ -4,5 +4,7 @@ build/
 # Figures made by Julia: only the .svg is committed (GitHub shows it)
 example/*.pdf
 !example/cooling.pdf
+example/valuation/*.pdf
+!example/valuation/valuation.pdf
 Manifest.toml
 test/*.pdf

@@ -32,7 +32,10 @@ jobs:
           version: ${{ matrix.version }}
       - uses: julia-actions/cache@v3
       - name: Install Julia packages
-        run: julia --project=example -e 'using Pkg; Pkg.instantiate()'
+        # CorporateFinance.jl is not registered: Julia 1.11+ reads [sources], 1.10 needs the URL
+        run: |
+          julia --project=example -e 'using Pkg; Pkg.instantiate()'
+          julia --project=example/valuation -e 'using Pkg; VERSION < v"1.11" && Pkg.add(url = "https://github.com/ferrerama/CorporateFinance.jl", rev = "v0.1.0"); Pkg.instantiate()'
       - uses: r-lib/actions/setup-tinytex@v2
       - name: Install LaTeX packages
         shell: pwsh # on Windows tlmgr is a .bat, which bash cannot run
@@ -42,6 +45,8 @@ jobs:
         run: |
           rm -f example/*.pdf example/*.svg
           ./bin/juliamd example/cooling.md
+          rm -f example/valuation/*.pdf example/valuation/*.svg
+          ./bin/juliamd example/valuation/valuation.md
           JULIATEX_PROJECT="$PWD/example" ./bin/juliamd test/unicode.md
       - name: Same command from cmd.exe
         if: runner.os == 'Windows'
@@ -50,10 +55,12 @@ jobs:
       - name: Check the results
         run: |
           test -s example/cooling.pdf
+          test -s example/valuation/valuation.pdf
+          grep -rq '1,998,670' example/valuation/.juliatex/valuation/
           test -s test/unicode.pdf
           test -s example/curve.svg
-          ! grep -E 'Package juliatex Warning|^! |Missing character' example/build/cooling.log test/build/unicode.log
-          ! grep -l error example/.juliatex/cooling/*.status test/.juliatex/unicode/*.status
+          ! grep -E 'Package juliatex Warning|^! |Missing character' example/build/cooling.log example/valuation/build/valuation.log test/build/unicode.log
+          ! grep -l error example/.juliatex/cooling/*.status example/valuation/.juliatex/valuation/*.status test/.juliatex/unicode/*.status
       - uses: actions/upload-artifact@v6
         if: always()
         with:
