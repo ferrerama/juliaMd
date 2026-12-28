@@ -1,0 +1,9 @@
+# pandoc options for .md -> .tex. ${.} is this folder.
+# The filter goes before citeproc: it sets the APA style if the document has no csl.
+from: markdown
+to: latex
+standalone: true
+template: ${.}/template.latex
+filters:
+  - ${.}/filter.lua
+  - citeproc

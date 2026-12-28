@@ -1,0 +1,136 @@
+% juliamd: light pandoc template (LuaLaTeX). YAML variables: documentclass, classoption,
+% fontsize, papersize, geometry, lang, numbersections, toc, abstract, header-includes...
+\documentclass[$if(fontsize)$$fontsize$,$endif$$if(papersize)$$papersize$paper$else$a4paper$endif$$for(classoption)$,$classoption$$endfor$]{$if(documentclass)$$documentclass$$else$article$endif$}
+\usepackage[$if(geometry)$$for(geometry)$$geometry$$sep$,$endfor$$else$margin=2.5cm$endif$]{geometry}
+\usepackage{amsmath,amssymb}
+$if(monofont)$
+\usepackage{fontspec}
+\setmonofont{$monofont$}[Scale=MatchLowercase]
+$endif$
+$if(font-fallback)$
+% Greek or symbols in the text (β, ≤): Latin Modern Roman lacks them and
+% takes them from Latin Modern Math. filter.lua asks for it only then: fontspec takes time
+\usepackage{fontspec}
+\directlua{luaotfload.add_fallback("juliamd", {"[latinmodern-math.otf]:mode=harf;"})}
+\setmainfont{Latin Modern Roman}[RawFeature={fallback=juliamd}]
+$endif$
+$if(babel)$
+\usepackage[$babel-lang$,shorthands=off]{babel}
+% Spanish: "Tabla" instead of "Cuadro"
+\ifdefined\captionsspanish
+\addto\captionsspanish{\renewcommand\tablename{Tabla}\renewcommand\listtablename{Índice de tablas}}
+\fi
+$endif$
+$if(numbersections)$
+$else$
+\setcounter{secnumdepth}{-\maxdimen}
+$endif$
+$if(linestretch)$
+\usepackage{setspace}
+$endif$
+$if(highlighting-macros)$
+$highlighting-macros$
+$endif$
+$if(tables)$
+\usepackage{longtable,booktabs,array,calc}
+\newcounter{none} % tables without a number
+$endif$
+$if(graphics)$
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% image without a size: keep it inside the page
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi}
+\makeatother
+$endif$
+$if(csl-refs)$
+% citations (bibliography: in the YAML)
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+\let\@cite@ofmt\@firstofone
+\def\@biblabel#1{}
+\def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2]
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}\setlength{\leftmargin}{0pt}\setlength{\parsep}{0pt}
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}\setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+$endif$
+% Figures stay where they are in the .md
+\usepackage{float}
+\floatplacement{figure}{H}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setlength{\emergencystretch}{3em}
+$if(julia)$
+\usepackage{juliatex}
+% Greek letters and symbols in the code and its output (unicode.lua)
+\usepackage{fontspec}
+\directlua{dofile("$juliamd-folder$/unicode.lua")}
+\setmonofont{lmmono10-regular.otf}[BoldFont=lmmonolt10-bold.otf, ItalicFont=lmmono10-italic.otf,
+  RawFeature={fallback=juliamdmono}]
+\newcommand\JuliamdCode[2][]{\lstinputlisting[style=juliatex@code,#1]{#2}}
+\newcommand\JuliamdOutput[3][]{\lstinputlisting[style=juliatex@#3,#1]{#2}}
+\renewcommand\JuliatexCode[1]{\directlua{juliamd.show("\\JuliamdCode", "#1", "")}}
+\renewcommand\JuliatexOutput[2]{\directlua{juliamd.show("\\JuliamdOutput", "#1", "{#2}")}}
+$endif$
+$for(header-includes)$
+$header-includes$
+$endfor$
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\hypersetup{pdftitle={$title-meta$}, pdfauthor={$author-meta$}}
+
+$if(title)$
+\title{$title$}
+$endif$
+\author{$for(author)$$author$$sep$ \and $endfor$}
+\date{$date$}
+
+\begin{document}
+$if(title)$
+$if(author)$
+\maketitle
+$elseif(date)$
+\maketitle
+$else$
+% No author or date: just the title line (\maketitle would leave their space empty)
+{\centering\LARGE $title$\par}
+\vskip 1em
+$endif$
+$endif$
+$if(abstract)$
+\begin{abstract}
+$abstract$
+\end{abstract}
+$endif$
+$if(toc)$
+\tableofcontents
+$endif$
+$if(linestretch)$
+\setstretch{$linestretch$}
+$endif$
+$body$
+$for(include-after)$
+$include-after$
+$endfor$
+\end{document}

@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  example:
+    name: Example - Julia ${{ matrix.version }} - ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        version:
+          - '1.10'   # LTS
+          - '1'      # latest stable 1.x
+        os:
+          - ubuntu-latest
+          - windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: ${{ matrix.version }}
+      - uses: julia-actions/cache@v3
+      - name: Install Julia packages
+        run: julia --project=example -e 'using Pkg; Pkg.instantiate()'
+      - uses: r-lib/actions/setup-tinytex@v2
+      - name: Install LaTeX packages
+        shell: pwsh # on Windows tlmgr is a .bat, which bash cannot run
+        run: tlmgr install latexmk listings float lm-math dejavu babel-spanish
+      - uses: r-lib/actions/setup-pandoc@v2
+      - name: Compile the example from scratch
+        run: |
+          rm -f example/*.pdf example/*.svg
+          ./bin/juliamd example/cooling.md
+          JULIATEX_PROJECT="$PWD/example" ./bin/juliamd test/unicode.md
+      - name: Same command from cmd.exe
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: bin\juliamd.cmd example\cooling.md
+      - name: Check the results
+        run: |
+          test -s example/cooling.pdf
+          test -s test/unicode.pdf
+          test -s example/curve.svg
+          ! grep -E 'Package juliatex Warning|^! |Missing character' example/build/cooling.log test/build/unicode.log
+          ! grep -l error example/.juliatex/cooling/*.status test/.juliatex/unicode/*.status
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: example-julia${{ matrix.version }}-${{ matrix.os }}
+          path: |
+            example/cooling.pdf
+            example/build/
+          include-hidden-files: true

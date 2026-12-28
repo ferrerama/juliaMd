@@ -1,0 +1,8 @@
+# Intermediate files
+build/
+.juliatex/
+# Figures made by Julia: only the .svg is committed (GitHub shows it)
+example/*.pdf
+!example/cooling.pdf
+Manifest.toml
+test/*.pdf
