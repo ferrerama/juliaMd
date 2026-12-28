@@ -9,7 +9,7 @@ You do not need to know LaTeX, but if you do, you can use it anywhere in the doc
 
 **Examples:**
 
-- A company valuation with [CorporateFinance.jl](https://github.com/ferrerama/CorporateFinance.jl): [`valuation.md`](example/valuation/valuation.md) → [`valuation.pdf`](example/valuation/valuation.pdf)
+- A company valuation with [CorporateValuation.jl](https://github.com/ferrerama/CorporateValuation.jl): [`valuation.md`](example/valuation/valuation.md) → [`valuation.pdf`](example/valuation/valuation.pdf)
 - A fit to data, with a citation: [`cooling.md`](example/cooling.md) → [`cooling.pdf`](example/cooling.pdf)
 
 ````markdown
@@ -75,7 +75,7 @@ julia --project=example -e "using Pkg; Pkg.instantiate()"   # only for the examp
 bin/juliamd example/cooling.md
 ```
 
-The valuation has its own environment, `example/valuation`. CorporateFinance.jl is not in the General registry: Julia 1.11+ finds it by itself, and on 1.10 you add it first with `Pkg.add(url = "https://github.com/ferrerama/CorporateFinance.jl", rev = "v0.1.0")`.
+The valuation has its own environment, `example/valuation`. CorporateValuation.jl is not in the General registry: Julia 1.11+ finds it by itself, and on 1.10 you add it first with `Pkg.add(url = "https://github.com/ferrerama/CorporateValuation.jl", rev = "v0.2.0")`.
 
 On Windows, `bin\juliamd example\cooling.md`. Add `bin` to the `PATH` to use `juliamd` from any folder.
 

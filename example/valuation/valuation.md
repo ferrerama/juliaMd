@@ -4,12 +4,12 @@ lang: en
 ---
 
 What is a company worth if it generates growing cash flows for five years?
-We discount them with [CorporateFinance.jl](https://github.com/ferrerama/CorporateFinance.jl).
+We discount them with [CorporateValuation.jl](https://github.com/ferrerama/CorporateValuation.jl).
 
 # Cost of capital
 
 ```julia
-using CorporateFinance
+using CorporateValuation
 bu = unlever_beta(beta = 1.3, tax = 0.30, E = 500_000, D = 500_000) # a comparable company
 bl = relever_beta(beta = bu, tax = 0.30, E = 800_000, D = 200_000)
 ke = capm(rf = 0.04, beta = bl, erp = 0.055, crp = 0.02)
